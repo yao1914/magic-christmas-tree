@@ -1,0 +1,7 @@
+{
+  "name": "3D Interactive AI Christmas Tree",
+  "description": "An interactive 3D Christmas experience where you can control the view with hand gestures and decorate the tree with your own photos using Gemini-powered festive analysis.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
