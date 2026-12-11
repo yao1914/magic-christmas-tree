@@ -39,7 +39,7 @@ const HandTracker: React.FC<HandTrackerProps> = ({ onGesture }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [status, setStatus] = useState<'off' | 'starting' | 'on' | 'error'>('off');
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false); // tracker preview is hidden until the user asks for it
 
   const onGestureRef = useRef(onGesture);
   useEffect(() => {
@@ -184,6 +184,16 @@ const HandTracker: React.FC<HandTrackerProps> = ({ onGesture }) => {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end">
+      {!enabled && (
+        <div className="mb-2 max-w-[220px] bg-yellow-500 text-black text-[11px] font-bold px-3 py-2 rounded-2xl rounded-br-sm shadow-lg animate-bounce pointer-events-none text-right">
+          👋 Tap <span className="underline">Magic Gestures</span> to control the tree with your hand!
+        </div>
+      )}
+      {enabled && status === 'on' && !showPreview && (
+        <div className="mb-2 bg-white/10 backdrop-blur-xl text-white/80 text-[11px] px-3 py-1.5 rounded-full border border-white/20 pointer-events-none">
+          ✋ Camera on — wave, pinch or ✌️
+        </div>
+      )}
       <div className={`relative rounded-3xl overflow-hidden border-2 border-white/20 shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-700 ${enabled && showPreview ? 'w-64 h-48 opacity-100' : 'w-0 h-0 opacity-0 pointer-events-none'}`}>
         <video ref={videoRef} className="hidden" playsInline muted />
         <canvas ref={canvasRef} className="w-full h-full bg-black/50" width={640} height={480} />

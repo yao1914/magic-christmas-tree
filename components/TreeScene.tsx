@@ -76,9 +76,10 @@ const TreeScene: React.FC<TreeSceneProps> = ({ store, treeRef }) => {
       <HandTracker onGesture={handleGesture} />
 
       {/* Control help - bottom right */}
-      <div className="absolute bottom-10 right-6 hidden md:block z-10 bg-white/5 backdrop-blur-md p-5 rounded-3xl border border-white/10 text-right">
+      <div className="absolute bottom-36 right-6 hidden md:block z-10 bg-white/5 backdrop-blur-md p-5 rounded-3xl border border-white/10 text-right">
         <h3 className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2 underline decoration-yellow-500/50">Instruction</h3>
         <p className="text-[11px] text-white/70 font-medium tracking-wide leading-relaxed">
+          <span className="text-yellow-400 font-bold">✨ Tap “Magic Gestures” first</span><br />
           ↔ Wave hand Left/Right to spin tree<br />
           ↕ Lift hand Up/Down to shift view<br />
           👌 Pinch fingers to Zoom In/Out<br />
