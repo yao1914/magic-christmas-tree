@@ -1,10 +1,7 @@
 import React, { useState, useRef } from 'react';
 import * as THREE from 'three';
-// @ts-ignore
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 import TreeScene from '../components/TreeScene';
 import ShareModal from '../components/ShareModal';
-import { generateStandaloneHtml } from '../utils/exportUtils';
 import { useAuth } from '../lib/auth';
 import { saveTree, enableSharing, disableSharing } from '../lib/treeApi';
 
@@ -63,9 +60,21 @@ const Home: React.FC<HomeProps> = ({ store }) => {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!treeRef.current) return;
     setExporting(true);
+    // Loaded on demand so people opening a shared tree don't download the exporter.
+    let GLTFExporter, generateStandaloneHtml;
+    try {
+      [{ GLTFExporter }, { generateStandaloneHtml }] = await Promise.all([
+        import('three/addons/exporters/GLTFExporter.js'),
+        import('../utils/exportUtils'),
+      ]);
+    } catch {
+      setExporting(false);
+      alert('Could not load the exporter. Check your connection and try again.');
+      return;
+    }
     const exporter = new GLTFExporter();
     const options = { binary: true, trs: false, onlyVisible: true, truncateDrawRange: true, embedImages: true, animations: [] };
 
@@ -98,7 +107,7 @@ const Home: React.FC<HomeProps> = ({ store }) => {
         setExporting(false);
         alert("Failed to create 3D model. Please try again.");
       },
-      options
+      options as any
     );
   };
 

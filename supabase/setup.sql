@@ -70,3 +70,18 @@ create policy "owner upload photos" on storage.objects for insert to authenticat
 
 create policy "owner delete photos" on storage.objects for delete to authenticated
   using (bucket_id = 'tree-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 5. Limits (added after the security audit)
+--    Photos: JPEG only, max 2 MB each (the app shrinks photos to ~1024px, usually well under 500 KB).
+update storage.buckets
+set file_size_limit = 2097152,
+    allowed_mime_types = array['image/jpeg']
+where id = 'tree-photos';
+
+--    Trees: keep titles, letters and photo lists to a sensible size.
+alter table public.trees drop constraint if exists trees_title_len;
+alter table public.trees drop constraint if exists trees_letter_len;
+alter table public.trees drop constraint if exists trees_photos_len;
+alter table public.trees add constraint trees_title_len  check (char_length(title) <= 100);
+alter table public.trees add constraint trees_letter_len check (char_length(letter) <= 5000);
+alter table public.trees add constraint trees_photos_len check (jsonb_typeof(photos) = 'array' and jsonb_array_length(photos) <= 200);

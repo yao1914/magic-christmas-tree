@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from 'react';
-import { get as idbGet, set as idbSet } from 'idb-keyval';
+import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
 import { DecorationPhoto } from './types';
 import type { TreeData } from './lib/treeApi';
 
@@ -10,6 +10,9 @@ interface Draft extends TreeData {
   treeId: string | null;
   savedSignature: string | null;
 }
+
+/** Removes the work-in-progress copy kept in this browser. */
+export const clearLocalDraft = () => idbDel(DRAFT_KEY);
 
 const signatureOf = (t: TreeData) =>
   JSON.stringify([t.title, t.letter, t.settings, t.photos.map((p) => [p.id, p.url.slice(0, 64)])]);

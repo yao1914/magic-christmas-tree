@@ -14,7 +14,7 @@ A fully interactive 3D Christmas Tree application built with React, Three.js, an
 
 ## 👋 Hand Gesture Controls
 
-Enable your camera to use these magical interactions:
+Tap **Magic Gestures** to turn on your camera (it stays off until you do, and the video never leaves your device), then:
 
 | Gesture | Action |
 | :--- | :--- |

@@ -1,6 +1,7 @@
 
-import * as THREE from 'three';
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
+// Makes text safe to put inside HTML (so "<", "&" etc. show as typed and can't inject markup).
+const escapeHtml = (text: string) =>
+    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 // Helper: Convert ArrayBuffer to Base64
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
@@ -15,7 +16,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 export const generateStandaloneHtml = (glbArrayBuffer: ArrayBuffer, letterContent: string): string => {
     const base64Model = arrayBufferToBase64(glbArrayBuffer);
-    const safeLetterContent = letterContent ? letterContent.replace(/`/g, "\\`").replace(/\$/g, "\\$") : "Merry Christmas!";
+    const safeLetterContent = escapeHtml(letterContent || "Merry Christmas!");
 
     return `
 <!DOCTYPE html>
@@ -121,9 +122,9 @@ export const generateStandaloneHtml = (glbArrayBuffer: ArrayBuffer, letterConten
     </script>
     
     <!-- MediaPipe -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.6.1675466023/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 </head>
 <body>
     <div id="loading">
@@ -383,7 +384,7 @@ export const generateStandaloneHtml = (glbArrayBuffer: ArrayBuffer, letterConten
             btn.innerText = "Initializing...";
 
             try {
-                const hands = new Hands({locateFile: (file) => \`https://cdn.jsdelivr.net/npm/@mediapipe/hands/\${file}\`});
+                const hands = new Hands({locateFile: (file) => \`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/\${file}\`});
                 hands.setOptions({
                     maxNumHands: 1,
                     modelComplexity: 1,

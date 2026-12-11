@@ -109,9 +109,9 @@ export const loadMyTree = async (id: string): Promise<TreeRow> => {
 
 export const deleteTree = async (tree: TreeRow) => {
   const paths = (tree.photos ?? []).map((p) => p.path).filter(Boolean) as string[];
-  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
   const { error } = await supabase.from('trees').delete().eq('id', tree.id);
   if (error) throw new Error(error.message);
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
 };
 
 /** Turns on sharing (keeps the existing link if there is one) and returns the share id. */

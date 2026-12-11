@@ -112,6 +112,7 @@ const Decorations: React.FC<DecorationsProps> = ({ store }) => {
               <textarea
                 value={store.letterContent || ""}
                 onChange={(e) => store.setLetterContent(e.target.value)}
+                maxLength={5000}
                 placeholder="Write a message to attach to the tree..."
                 className="w-full h-24 bg-white/5 rounded-xl border border-white/10 p-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-yellow-500/50 transition-colors resize-none"
               />
