@@ -8,7 +8,9 @@ A fully interactive 3D Christmas Tree application built with React, Three.js, an
 *   **Photo Decorations**: Upload your own photos, which are automatically framed and placed on the tree without overlapping.
 *   **Secret Letter**: Write a heartwarming message hidden inside a festive Red & Gold envelope on the tree.
 *   **AI Hand Gestures**: Control the camera without touching the screen using MediaPipe technology.
-*   **Magic Export**: Download your entire tree (with all photos and letters) as a **single, offline-capable HTML file**. Share it with anyone!
+*   **Share by Link or QR Code**: Sign in with Google, save your tree, and get a link + QR code. Friends see only the finished tree (view-only, no sign-in needed). Turn the link off any time.
+*   **My Trees**: All your saved trees in one place; reopen, keep decorating, share, or delete.
+*   **Magic Export**: Download your entire tree (with all photos and letters) as a single HTML file.
 
 ## 👋 Hand Gesture Controls
 
@@ -28,6 +30,13 @@ Enable your camera to use these magical interactions:
 *   **AI/CV**: MediaPipe Hands
 *   **State Management**: Zustand
 *   **Export Engine**: Custom Data-Island architecture for standalone HTML generation
+
+## ☁️ Backend setup (Supabase)
+
+1.  Create a Supabase project and run [`supabase/setup.sql`](supabase/setup.sql) in its SQL Editor.
+2.  Enable the **Google** provider (Authentication → Sign In / Providers) with a Google OAuth web client whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3.  Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Set `VITE_PUBLIC_SITE_URL` to the deployed address so share links made on localhost work for others.
+4.  In Supabase → Authentication → URL Configuration, add your local and deployed addresses to **Redirect URLs**.
 
 ## 🚀 Getting Started
 
