@@ -1,8 +1,25 @@
 
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { DecorationPhoto } from './types';
+import type { TreeData } from './lib/treeApi';
 
-export const useTreeStore = () => {
+const DRAFT_KEY = 'xmas-tree-draft';
+
+interface Draft extends TreeData {
+  treeId: string | null;
+  savedSignature: string | null;
+}
+
+const signatureOf = (t: TreeData) =>
+  JSON.stringify([t.title, t.letter, t.settings, t.photos.map((p) => [p.id, p.url.slice(0, 64)])]);
+
+/** persistDraft: keep the work-in-progress in the browser (IndexedDB) so a refresh or sign-in doesn't lose it. */
+export const useTreeStore = (persistDraft = false) => {
+  const [treeId, setTreeId] = useState<string | null>(null);
+  const [title, setTitle] = useState('My Christmas Tree');
+  const [savedSignature, setSavedSignature] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(!persistDraft);
   const [photos, setPhotos] = useState<DecorationPhoto[]>([]);
   const [rotationY, setRotationY] = useState(0);
   const [cameraY, setCameraY] = useState(2);
@@ -82,7 +99,77 @@ export const useTreeStore = () => {
     setPhotos(prev => prev.filter(p => p.id !== id));
   };
 
+  const getTreeData = (): TreeData => ({
+    title,
+    letter: letterContent,
+    photos,
+    settings: { photoScale, photoRotation },
+  });
+
+  /** Replace everything with a saved / shared tree. */
+  const loadTree = (data: TreeData, id: string | null) => {
+    setTreeId(id);
+    setTitle(data.title);
+    setLetterContent(data.letter ?? '');
+    setPhotos(data.photos ?? []);
+    setPhotoScale(data.settings?.photoScale ?? 1);
+    setPhotoRotation(data.settings?.photoRotation ?? 0);
+    setSavedSignature(id ? signatureOf(data) : null);
+  };
+
+  /** Start a brand-new empty tree. */
+  const resetTree = () => {
+    loadTree({ title: 'My Christmas Tree', letter: '', photos: [], settings: { photoScale: 1, photoRotation: 0 } }, null);
+  };
+
+  /** Call after a successful save. */
+  const markSaved = (id: string, savedPhotos: DecorationPhoto[]) => {
+    setTreeId(id);
+    setPhotos(savedPhotos);
+    setSavedSignature(signatureOf({ ...getTreeData(), photos: savedPhotos }));
+  };
+
+  const currentSignature = signatureOf(getTreeData());
+  const isEmpty = photos.length === 0 && !letterContent;
+  const isDirty = savedSignature === null ? !isEmpty : savedSignature !== currentSignature;
+
+  // --- Local draft (IndexedDB) ---
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!persistDraft || restored.current) return;
+    restored.current = true;
+    idbGet<Draft>(DRAFT_KEY)
+      .then((d) => {
+        if (d) {
+          loadTree(d, d.treeId);
+          setSavedSignature(d.savedSignature);
+        }
+      })
+      .finally(() => setHydrated(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persistDraft]);
+
+  useEffect(() => {
+    if (!persistDraft || !hydrated) return;
+    const t = setTimeout(() => {
+      const draft: Draft = { ...getTreeData(), treeId, savedSignature };
+      idbSet(DRAFT_KEY, draft).catch((e) => console.warn('Draft not saved locally', e));
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persistDraft, hydrated, currentSignature, treeId, savedSignature]);
+
   return {
+    treeId,
+    title,
+    setTitle,
+    isDirty,
+    isEmpty,
+    hydrated,
+    getTreeData,
+    loadTree,
+    resetTree,
+    markSaved,
     photos,
     addPhoto,
     removePhoto,

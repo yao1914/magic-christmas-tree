@@ -1,7 +1,8 @@
 
 export interface DecorationPhoto {
   id: string;
-  url: string;
+  url: string;           // data: URL before saving, public storage URL after
+  path?: string;         // storage path once uploaded
   position: [number, number, number];
   rotation: [number, number, number];
 }

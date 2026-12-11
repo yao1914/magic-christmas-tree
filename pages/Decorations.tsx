@@ -1,27 +1,29 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { compressImage } from '../utils/image';
 
 interface DecorationsProps {
   store: any;
 }
 
 const Decorations: React.FC<DecorationsProps> = ({ store }) => {
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files.length > 0) {
-      Array.from(files).forEach(file => {
-        if (file.size > 5 * 1024 * 1024) {
-          alert(`File ${file.name} is too large! Skipping.`);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          store.addPhoto(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-      });
+    if (!files || files.length === 0) return;
+    for (const file of Array.from(files)) {
+      if (file.size > 15 * 1024 * 1024) {
+        alert(`File ${file.name} is too large! Skipping.`);
+        continue;
+      }
+      try {
+        // Shrink to max 1024px so it saves and loads quickly.
+        store.addPhoto(await compressImage(file));
+      } catch (err) {
+        alert(`Could not read ${file.name}.`);
+      }
     }
+    e.target.value = '';
   };
 
   return (
@@ -32,6 +34,14 @@ const Decorations: React.FC<DecorationsProps> = ({ store }) => {
             <div>
               <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">Add Your Photos</h2>
               <p className="text-white/60 text-sm">Upload photos to hang as decorations on your tree.</p>
+              <label className="block mt-4 text-xs text-white/50 uppercase font-bold tracking-wider mb-1">Tree name</label>
+              <input
+                value={store.title}
+                onChange={(e) => store.setTitle(e.target.value)}
+                maxLength={60}
+                placeholder="My Christmas Tree"
+                className="w-full md:w-64 bg-white/5 rounded-xl border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-yellow-500/50"
+              />
             </div>
 
             <div className="relative">
