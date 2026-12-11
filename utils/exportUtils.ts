@@ -149,9 +149,6 @@ export const generateStandaloneHtml = (glbArrayBuffer: ArrayBuffer, letterConten
             <div class="stamp">✉️</div>
             <h3>Your Secret Message</h3>
             <div class="msg-content">${safeLetterContent}</div>
-            <div class="signature">
-                Sent with love from your Magical Tree
-            </div>
         </div>
     </div>
 

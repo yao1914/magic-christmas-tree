@@ -104,9 +104,6 @@ const TreeScene: React.FC<TreeSceneProps> = ({ store, treeRef }) => {
               <div className="text-3xl mb-6 text-red-600">✉️</div>
               <h3 className="text-xl font-bold mb-4 uppercase tracking-widest text-slate-900 border-b border-slate-200 pb-4">Your Secret Message</h3>
               <p className="text-lg leading-relaxed whitespace-pre-wrap">{store.letterContent}</p>
-              <div className="mt-8 pt-4 border-t border-slate-200 text-sm text-slate-400 italic">
-                Sent with love from the Christmas Tree
-              </div>
             </div>
           </div>
         </div>
